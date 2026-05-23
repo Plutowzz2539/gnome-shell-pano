@@ -161,7 +161,12 @@ export class ClipboardManager extends GObject.Object {
           return;
         }
         const focussedWindow = Shell.Global.get().display.focusWindow;
-        const wmClass = focussedWindow?.get_wm_class();
+        let wmClass: string | null | undefined = null;
+        if (focussedWindow) {
+          wmClass = typeof focussedWindow.get_wm_class === 'function'
+            ? focussedWindow.get_wm_class()
+            : (focussedWindow.get_gtk_application_id?.() || (focussedWindow as any).get_application_id?.());
+        }
         if (
           wmClass &&
           this.settings.get_boolean('watch-exclusion-list') &&
