@@ -4,7 +4,7 @@ import Gio from '@girs/gio-2.0';
 import GLib from '@girs/glib-2.0';
 import { Extensions } from '@girs/gnome-shell';
 import type { ExtensionMetadata } from '@girs/gnome-shell/dist/types/extension-metadata';
-import Shell from '@girs/shell-17';
+import Shell from '@girs/shell-18';
 const { Extension } = Extensions.extension;
 import PanoIndicator from '@pano/components/indicator';
 import { PanoWindow } from '@pano/containers/panoWindow';
@@ -238,7 +238,12 @@ export default class PanoExtension extends Extension {
       if (focussedWindow && this.panoWindow?.is_visible()) {
         this.panoWindow.hide();
       }
-      const wmClass = focussedWindow?.get_wm_class();
+      let wmClass: string | null | undefined = null;
+      if (focussedWindow) {
+        wmClass = typeof focussedWindow.get_wm_class === 'function'
+          ? focussedWindow.get_wm_class()
+          : (focussedWindow.get_gtk_application_id?.() || (focussedWindow as any).get_application_id?.());
+      }
       if (
         wmClass &&
         this.settings?.get_boolean('watch-exclusion-list') &&
