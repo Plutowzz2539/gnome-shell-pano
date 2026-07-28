@@ -1,6 +1,5 @@
 import '@girs/gnome-shell/dist/extensions/global';
 
-import Cogl from '@girs/cogl-18';
 import GdkPixbuf from '@girs/gdkpixbuf-2.0';
 import Gio from '@girs/gio-2.0';
 import GLib from '@girs/glib-2.0';
@@ -423,7 +422,6 @@ const sendNotification = (ext: ExtensionBase, dbItem: DBItem) => {
       decodeURI(`${_('Link Copied')}${title ? ` - ${title}` : ''}`),
       `${dbItem.content}${description ? `\n\n${decodeURI(description)}` : ''}`,
       pixbuf,
-      Cogl.PixelFormat.RGB_888,
     );
   } else if (dbItem.itemType === 'COLOR') {
     // Create pixbuf from color

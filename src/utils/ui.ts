@@ -1,5 +1,4 @@
 import Clutter from '@girs/clutter-18';
-import Cogl from '@girs/cogl-18';
 import GdkPixbuf from '@girs/gdkpixbuf-2.0';
 import Gio from '@girs/gio-2.0';
 import type { Extension } from '@girs/gnome-shell/dist/extensions/extension';
@@ -9,11 +8,10 @@ import { Monitor, MonitorConstraint } from '@girs/gnome-shell/dist/ui/layout';
 import * as main from '@girs/gnome-shell/dist/ui/main';
 import type { Notification, Source as MessageTraySource } from '@girs/gnome-shell/dist/ui/messageTray';
 import Shell from '@girs/shell-18';
-import St from '@girs/st-18';
 import { gettext } from '@pano/utils/shell';
 
 import { addNotification, newMessageTraySource, newNotification } from './compatibility';
-import { setBytesCompat } from './shell_compatibility';
+import { pixbufToBytesIcon } from './notificationIcon';
 
 const global = Shell.Global.get();
 
@@ -22,7 +20,6 @@ export const notify = (
   text: string,
   body: string,
   iconOrPixbuf?: GdkPixbuf.Pixbuf | Gio.Icon,
-  pixelFormat?: Cogl.PixelFormat,
 ): void => {
   const _ = gettext(ext);
   const source = newMessageTraySource(_('Pano'), 'edit-copy-symbolic');
@@ -30,20 +27,12 @@ export const notify = (
   let notification: Notification;
   if (iconOrPixbuf) {
     if (iconOrPixbuf instanceof GdkPixbuf.Pixbuf) {
-      const content = St.ImageContent.new_with_preferred_size(
-        iconOrPixbuf.width,
-        iconOrPixbuf.height,
-      ) as St.ImageContent;
-      setBytesCompat(
-        content,
-        iconOrPixbuf.read_pixel_bytes(),
-        pixelFormat || Cogl.PixelFormat.RGBA_8888,
-        iconOrPixbuf.width,
-        iconOrPixbuf.height,
-        iconOrPixbuf.rowstride,
-      );
-
-      notification = newNotification(source, text, body, true, { gicon: content });
+      try {
+        notification = newNotification(source, text, body, true, { gicon: pixbufToBytesIcon(iconOrPixbuf) });
+      } catch (error) {
+        console.error(`[pano] Failed to create notification preview: ${error}`);
+        notification = newNotification(source, text, body, true, {});
+      }
     } else {
       notification = newNotification(source, text, body, true, { gicon: iconOrPixbuf });
     }
