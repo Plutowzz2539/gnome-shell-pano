@@ -195,7 +195,7 @@ const thirdPartyBuild = thirdParty.map((pkg) => {
   };
 });
 
-const testFiles = ['db.test'];
+const testFiles = ['db.test', 'notificationIcon.test'];
 
 const testBuilds = testFiles.map((file) => {
   return {
